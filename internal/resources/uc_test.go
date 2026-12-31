@@ -111,6 +111,22 @@ func TestTablesDefQueryAction(t *testing.T) {
 		"`o` on the preview opens the table's sample data")
 }
 
+func TestPreviewQueryQuotesIdentifiers(t *testing.T) {
+	tests := []struct {
+		name, table, want string
+	}{
+		{"plain", "orders", "SELECT * FROM `main`.`silver`.`orders` LIMIT 200"},
+		{"space and dash", "my-orders 1", "SELECT * FROM `main`.`silver`.`my-orders 1` LIMIT 200"},
+		{"embedded backtick", "odd`name", "SELECT * FROM `main`.`silver`.`odd``name` LIMIT 200"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			scope := resource.Scope{"catalog": "main", "schema": "silver"}
+			assert.Equal(t, tt.want, previewQuery(scope, tt.table))
+		})
+	}
+}
+
 func TestTablesDefEnterOpensTabbedView(t *testing.T) {
 	var gotFull []string
 	c := dbx.NewClientsWithDAOs(dbx.Profile{Name: "test"}, dbx.DAOs{
