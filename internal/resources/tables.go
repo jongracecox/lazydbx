@@ -3,6 +3,7 @@ package resources
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jongracecox/lazydbx/internal/dbx"
@@ -120,8 +121,13 @@ func (TablesDef) EnterMsg(c *dbx.Clients, scope resource.Scope, row resource.Row
 
 // previewQuery builds the SELECT for a table, backtick-quoting identifiers.
 func previewQuery(scope resource.Scope, table string) string {
-	return fmt.Sprintf("SELECT * FROM `%s`.`%s`.`%s` LIMIT %d",
-		scope["catalog"], scope["schema"], table, previewLimit)
+	return fmt.Sprintf("SELECT * FROM %s.%s.%s LIMIT %d",
+		quoteIdent(scope["catalog"]), quoteIdent(scope["schema"]), quoteIdent(table), previewLimit)
+}
+
+// quoteIdent backtick-quotes a SQL identifier, doubling any backtick inside it.
+func quoteIdent(name string) string {
+	return "`" + strings.ReplaceAll(name, "`", "``") + "`"
 }
 
 func (TablesDef) List(ctx context.Context, c *dbx.Clients, scope resource.Scope) ([]resource.Row, error) {
