@@ -99,6 +99,11 @@ make run
 
 See [CLAUDE.md](CLAUDE.md) for architecture and contribution conventions.
 
+[CodeRabbit](https://docs.coderabbit.ai) reviews pull requests, configured in
+`.coderabbit.yaml`. It only reviews automatically once a repository has 10
+stars. Until then, comment `@coderabbitai review` on the pull request to ask
+for a review. Its comments are advisory and don't block a merge.
+
 ## License
 
 Apache-2.0
